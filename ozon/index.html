@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Нейросети для селлеров Ozon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: дружелюбный практичный гайд, как от подруги-селлера, без воды
+   IDEA: коробка с инструментами: каждая связка как карточка-рецепт с промптом, который можно подкрутить
+   PICTURE: в первом экране стопка карточек: фото товара превращается в серию, видео и отчёт
+   COLOUR and TYPE: белый фон, глубокий чернильный, электрический синий, коралловый акцент; Unbounded + Manrope
+   LAYOUT: герой, шпаргалка, экономия времени, 5 связок, A/B-тест, правила, чек-лист, финал */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1220);--soft:light-dark(#f3f5fb,#171b2e);--ink:light-dark(#121528,#eef0fa);--mute:light-dark(#5b6078,#a3a8c3);--blue:#2f5bff;--blue2:light-dark(#e6ecff,#1d2752);--coral:#ff6b4a;--line:light-dark(#e3e6f0,#262b45);--card:light-dark(#fff,#151a2c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+h2{font-size:clamp(26px,4vw,40px);margin-bottom:14px}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}.wrap{max-width:1140px;margin:0 auto}
+.lead{color:var(--mute);max-width:680px;margin:0 0 28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:14px;border:0;font:600 16px Manrope,sans-serif;cursor:pointer;text-decoration:none;background:var(--blue);color:#fff}
+.btn:focus-visible,button:focus-visible,a:focus-visible,[contenteditable]:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:linear-gradient(160deg,var(--blue2),var(--bg) 70%)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}
+.hero h1{font-size:clamp(32px,5.2vw,56px);margin:14px 0 18px}
+.tag{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:14px;color:var(--mute)}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.nav a{flex:none;padding:10px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;min-height:44px;display:inline-flex;align-items:center}
+.nav a:hover{border-color:var(--blue)}
+.pic{position:relative;min-height:380px}.pic svg{width:100%;height:100%;position:absolute;inset:0}
+.float{animation:fl 6s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-8px)}}
+@media(max-width:760px){.nav{justify-content:center}.hgrid{grid-template-columns:1fr}.pic{min-height:300px;order:2}}
+</style>
+<header class="band hero">
+ <div class="wrap hgrid">
+  <div>
+   <span class="tag">Конспект эфира для Ozon · 8 декабря</span>
+   <h1>Нейросети для селлеров: всё с эфира в одном месте</h1>
+   <p class="lead">Пять связок, которые можно повторить сегодня вечером с телефона. Промпты тут живые: меняйте текст в подсвеченных местах под свой товар и копируйте одной кнопкой.</p>
+   <nav class="nav" aria-label="Разделы">
+    <a href="#tools">Шпаргалка</a><a href="#s1">ИИ Ozon</a><a href="#s2">Фото</a><a href="#s3">Инфографика</a><a href="#s4">Видео</a><a href="#s5">Аналитика</a><a href="#todo">Чек-лист</a>
+   </nav>
+  </div>
+  <div class="pic" aria-hidden="true">
+   <svg viewBox="0 0 420 380">
+    <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f5bff"/><stop offset="1" stop-color="#7a95ff"/></linearGradient>
+    <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9cf"/><stop offset="1" stop-color="#ff9b84"/></linearGradient></defs>
+    <ellipse cx="215" cy="350" rx="170" ry="16" fill="#121528" opacity=".08"/>
+    <g class="float"><rect x="40" y="70" width="150" height="200" rx="20" fill="#fff" stroke="#e3e6f0"/>
+     <rect x="56" y="86" width="118" height="120" rx="12" fill="#f3f5fb"/>
+     <path d="M95 120h40l6 70H89z" fill="url(#g2)"/><rect x="100" y="110" width="30" height="14" rx="4" fill="#ff6b4a"/>
+     <rect x="56" y="218" width="90" height="10" rx="5" fill="#d9deec"/><rect x="56" y="236" width="60" height="10" rx="5" fill="#e8ebf4"/>
+     <text x="56" y="62" font-family="Manrope, sans-serif" font-size="13" fill="#5b6078">фото с телефона</text></g>
+    <path d="M196 170c20 0 30-10 44-10" stroke="#2f5bff" stroke-width="3" fill="none" stroke-dasharray="6 6"/>
+    <g class="float" style="animation-delay:-2s"><rect x="230" y="30" width="160" height="210" rx="22" fill="url(#g1)"/>
+     <rect x="246" y="46" width="60" height="80" rx="10" fill="#fff" opacity=".95"/><rect x="314" y="46" width="60" height="80" rx="10" fill="#fff" opacity=".8"/>
+     <rect x="246" y="134" width="60" height="80" rx="10" fill="#fff" opacity=".8"/><rect x="314" y="134" width="60" height="80" rx="10" fill="#fff" opacity=".95"/>
+     <path d="M266 70h20l3 40h-26z" fill="#ff9b84"/><path d="M334 70h20l3 40h-26z" fill="#ffb4a2"/>
+     <path d="M266 158h20l3 40h-26z" fill="#ffb4a2"/><path d="M334 158h20l3 40h-26z" fill="#ff9b84"/>
+     <text x="246" y="232" font-family="Manrope, sans-serif" font-size="13" font-weight="700" fill="#fff">серия из 4 кадров</text></g>
+    <g class="float" style="animation-delay:-4s"><rect x="210" y="262" width="190" height="72" rx="18" fill="#fff" stroke="#e3e6f0"/>
+     <circle cx="242" cy="298" r="16" fill="#ff6b4a"/><path d="M237 290l12 8-12 8z" fill="#fff"/>
+     <rect x="270" y="284" width="100" height="10" rx="5" fill="#2f5bff"/><rect x="270" y="302" width="70" height="10" rx="5" fill="#d9deec"/></g>
+   </svg>
+  </div>
+ </div>
+</header>
+
+<style>
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.tool{background:var(--soft);border-radius:20px;padding:20px}
+.tool b{display:block;font-family:Unbounded,sans-serif;font-weight:500;font-size:18px;margin-bottom:6px}
+.tool span{color:var(--mute);font-size:15px}
+.note{margin-top:18px;padding:16px 20px;border-radius:16px;background:var(--blue2);font-size:15px}
+</style>
+<section class="band" id="tools"><div class="wrap">
+ <h2>Кто за что отвечает</h2>
+ <p class="lead">В Казахстане, Узбекистане, Кыргызстане, Армении, Азербайджане и Грузии ChatGPT, Claude и Gemini работают официально: заходите с сайта или из приложения, подписку можно оплатить своей картой.</p>
+ <div class="tools" id="toolGrid"></div>
+ <p class="note">Если вы из Беларуси: западные сервисы там официально недоступны, зато работают DeepSeek и Qwen и все встроенные инструменты Ozon из связки 1.</p>
+</div></section>
+
+<style>
+.time{display:grid;gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:16px;align-items:center}
+.row b{font-weight:600;font-size:15px}
+.bars{display:grid;gap:6px}
+.bar{height:30px;border-radius:9px;display:flex;align-items:center;padding:0 12px;font-size:14px;font-weight:600;white-space:nowrap}
+.bar.no{background:var(--line);color:var(--mute)}.bar.ai{background:var(--blue);color:#fff;min-width:max-content}
+@media(max-width:600px){.row{grid-template-columns:1fr;gap:6px}}
+</style>
+<section class="band" style="background:var(--soft)"><div class="wrap">
+ <h2>Сколько времени экономит ИИ</h2>
+ <p class="lead">Наш реальный опыт на своих товарах и у учеников, вместе с проверкой результата.</p>
+ <div class="time" id="timeRows"></div>
+</div></section>
+
+<style>
+.svz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;padding:clamp(22px,3vw,36px);border-radius:28px;background:var(--card);border:1px solid var(--line);margin-bottom:22px;scroll-margin-top:16px}
+.num{display:inline-flex;width:44px;height:44px;border-radius:14px;background:var(--coral);color:#fff;font:700 18px Unbounded,sans-serif;align-items:center;justify-content:center;margin-bottom:14px}
+.svz h3{font-size:clamp(22px,2.6vw,28px);margin-bottom:8px}
+.svz .where{color:var(--blue);font-weight:700;font-size:15px;margin-bottom:12px}
+.svz ul{padding-left:20px;margin:10px 0}.svz li{margin-bottom:6px}
+.tip{background:var(--soft);border-radius:14px;padding:12px 16px;font-size:15px;margin-top:12px}
+.pbox{background:#121528;color:#eef0fa;border-radius:20px;padding:20px;align-self:start}
+.pbox .ph{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.pbox .ph span{font-size:14px;color:#a3a8c3}
+.prompt{white-space:pre-wrap;font-size:15px;line-height:1.6}
+.f{background:rgba(255,107,74,.22);border-bottom:2px solid #ff6b4a;border-radius:4px;padding:0 3px;outline:none}
+.f:focus{background:rgba(255,107,74,.4)}
+.cp{background:#2f5bff}.cp.ok{background:#1f9d63}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips span{background:var(--soft);border-radius:10px;padding:6px 12px;font-size:14px;font-weight:600}
+@media(max-width:860px){.svz{grid-template-columns:1fr}}
+@media(max-width:600px){.pbox .ph{justify-content:center}.pbox .ph span{width:100%;text-align:center}.cp{width:100%}}
+</style>
+<section class="band"><div class="wrap">
+ <h2>5 связок, которые можно повторить сегодня</h2>
+ <p class="lead">Связка: понятно, какой инструмент, что в него загрузить и что получить на выходе. Подсвеченные места в промптах кликабельны, впишите туда своё.</p>
+ <div id="svz"></div>
+</div></section>
+
+<style>
+.ab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.abc{border-radius:22px;padding:22px;background:var(--card);border:1px solid var(--line)}
+.abc.win{border:2px solid #1f9d63}
+.abc h3{font-size:20px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.abc .w{font:600 13px Manrope;background:#1f9d63;color:#fff;border-radius:8px;padding:3px 10px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}.kv:last-child{border:0}
+.kv b{white-space:nowrap}
+.big{font:700 clamp(36px,6vw,60px)/1 Unbounded,sans-serif;color:#1f9d63}
+@media(max-width:640px){.ab{grid-template-columns:1fr}}
+</style>
+<section class="band" style="background:var(--soft)" id="ab"><div class="wrap">
+ <h2>Как понять, что новое фото работает</h2>
+ <p class="lead">Мнение мамы тут не считается. Запускаете две обложки через A/B-тест в кабинете и смотрите, на какую больше кликают и добавляют в корзину. Реальный пример с эфира, показы почти одинаковые:</p>
+ <div class="ab">
+  <div class="abc"><h3>Вариант А</h3>
+   <div class="kv"><span>Показы в выдаче</span><b>20 131</b></div>
+   <div class="kv"><span>Доля переходов в карточку</span><b>8,46%</b></div>
+   <div class="kv"><span>Добавления в корзину</span><b>221</b></div>
+   <div class="kv"><span>Заказы</span><b>31</b></div></div>
+  <div class="abc win"><h3>Вариант Б <span class="w">победитель</span></h3>
+   <div class="kv"><span>Показы в выдаче</span><b>19 970</b></div>
+   <div class="kv"><span>Доля переходов в карточку</span><b>10,39%</b></div>
+   <div class="kv"><span>Добавления в корзину</span><b>292</b></div>
+   <div class="kv"><span>Заказы</span><b>49</b></div></div>
+ </div>
+ <p style="margin:22px 0 0"><span class="big">+58%</span><br>заказов только за счёт другой обложки. Выигравший вариант оставляем, проигравший без жалости убираем.</p>
+</div></section>
+
+<style>
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}
+.rule{border-radius:20px;padding:20px;background:var(--card);border:1px solid var(--line)}
+.rule b{display:block;font-family:Unbounded,sans-serif;font-weight:500;font-size:17px;margin-bottom:8px}
+.rule span{font-size:15px;color:var(--mute)}
+</style>
+<section class="band"><div class="wrap">
+ <h2>5 правил, чтобы ИИ помогал без сюрпризов</h2>
+ <div class="rules" id="rules"></div>
+</div></section>
+
+<style>
+.todo{background:var(--ink);color:var(--bg);border-radius:28px;padding:clamp(24px,4vw,44px)}
+.todo h2{color:var(--bg)}
+.prog{height:12px;border-radius:99px;background:rgba(127,127,127,.3);overflow:hidden;margin:6px 0 8px}
+.prog i{display:block;height:100%;width:0;background:var(--coral);transition:width .4s}
+.todo label{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px solid rgba(127,127,127,.25);cursor:pointer}
+.todo input{width:24px;height:24px;flex:none;accent-color:#ff6b4a;margin-top:2px}
+.todo label:has(input:checked) span{opacity:.5;text-decoration:line-through}
+#pt{font-size:15px;opacity:.75}
+</style>
+<section class="band" id="todo"><div class="wrap"><div class="todo">
+ <h2>Что сделать сегодня вечером</h2>
+ <p style="opacity:.75;margin:0 0 16px">Не надо всё сразу. Выберите один товар, лучше самый продаваемый, и прогоните его по шагам. Отмечайте галочками, прогресс сохранится.</p>
+ <div class="prog"><i id="pb"></i></div><div id="pt"></div>
+ <div id="list"></div>
+</div></div></section>
+
+<style>
+.fin{text-align:center}
+.fin p{max-width:620px;margin:0 auto 24px;color:var(--mute)}
+footer{padding:28px max(5vw,16px);font-size:14px;color:var(--mute);text-align:center;border-top:1px solid var(--line)}
+</style>
+<section class="band fin"><div class="wrap">
+ <h2>Получилось? Напишите, мне правда интересно</h2>
+ <p>Удачные промпты сохраняйте себе в заметки: через месяц у вас будет своя библиотека. А если хочется пройтись по вашему магазину вместе и понять, что отдать нейросети в первую очередь, напишите менеджеру слово «ХОЧУ», созвонимся и поболтаем.</p>
+ <a class="btn" href="https://t.me/puzanovateam">Написать «ХОЧУ»</a>
+ <p style="margin-top:14px;font-size:14px">t.me/puzanovateam</p>
+</div></section>
+<footer>Ольга Пузанова, предприниматель и спикер по нейросетям · ИП Пузанова О.В.</footer>
+
+<script>
+{
+const tools=[
+['Gemini и ChatGPT','Фото товара и инфографика. В Gemini живёт Nano Banana, она сейчас лучше всех держит товар и пишет текст на картинках'],
+['Gemini (Veo) и Kling','Видео из одной фотографии. Kling отлично справляется с движением и людьми'],
+['ChatGPT','Тексты, описания и ответы на отзывы'],
+['Claude','Отчёты, таблицы и выгрузки из кабинета'],
+['DeepSeek и Qwen','Бесплатные и работают практически везде. На Qwen построен умный ассистент Ozon для продавцов'],
+['ИИ Ozon','Бесплатно прямо в кабинете продавца, ничего не нужно искать и оплачивать']];
+document.getElementById('toolGrid').innerHTML=tools.map(t=>`<div class="tool"><b>${t[0]}</b><span>${t[1]}</span></div>`).join('');
+
+const time=[['Описание карточки','1-2 часа',100,'5 минут'],['Фото на 1 артикул','2-3 дня',100,'15 минут'],['Видео','съёмка и монтаж',100,'10 минут'],['Разбор 100 отзывов','полдня',100,'5 минут'],['Отчёт за месяц','весь вечер',100,'10 минут']];
+document.getElementById('timeRows').innerHTML=time.map(r=>`<div class="row"><b>${r[0]}</b><div class="bars"><div class="bar no" style="width:100%">Без ИИ: ${r[1]}</div><div class="bar ai" style="width:18%">С ИИ: ${r[3]}</div></div></div>`).join('');
+
+const F=s=>`<span class="f" contenteditable="true" spellcheck="false">${s}</span>`;
+const S=[
+{t:'Бесплатный ИИ внутри Ozon',w:'Кабинет продавца, без подписок и регистраций',
+ b:`<ul><li><b>AI-редактор</b>: при создании или редактировании товара, шаг «Медиа», наведите на фото и откройте вкладку AI-редактор. Там четыре кнопки: дорисовать края до 3:4, сгенерировать фон, удалить фон, улучшить качество. Лимит около 40 картинок в день на каждую функцию</li><li><b>OzonGenerator</b>: поле «Аннотация», выбираете OzonGenerator и жмёте «Сгенерировать»</li><li><b>Видеообложка</b>: собирается из ваших же фото во вкладке «Медиа», бесплатно</li><li><b>Умный ассистент</b>: с конца апреля 2026 Ozon тестирует его на части продавцов, он объясняет метрики и показатели магазина. Проверьте, есть ли он у вас</li></ul>`,
+ tip:'Сгенерированный фон доступен не во всех категориях, а украшения и упаковку с текстом ИИ может исказить. Результат всегда смотрите глазами.',p:null},
+{t:'Фото товара без фотографа',w:'Gemini + Nano Banana или ChatGPT',
+ b:`<p>Заходите на gemini.google.com или в приложение Gemini, внутри Nano Banana. Бесплатного лимита для старта хватит. Ещё её можно найти в агрегаторе SYNTX. Если вы привыкли к ChatGPT, там тоже можно. Лайфхак с эфира: сервис DigPic, он заточен под картинки для карточек маркетплейсов.</p><p>Загружаете обычное фото товара на белом фоне, можно с телефона, и пишете, что хотите получить.</p><div class="chips"><span>Товар в любой сцене</span><span>Одежда на модели</span><span>Другой цвет или принт</span><span>Flat Lay раскладка</span><span>Кадр как у референса</span><span>Один товар во всей серии</span></div>`,
+ tip:'Показывайте реальный товар. Если на фото он красивее, чем в жизни, будут возвраты, а они бьют по рейтингу сильнее, чем некрасивое фото.',
+ p:`Возьми товар с фото и не меняй его: форма, цвет, логотип, пропорции и детали должны остаться точно такими же.\nПомести его в сцену: ${F('уютная светлая кухня утром, мягкий дневной свет из окна')}.\nРакурс: ${F('3/4 сверху')}. Товар в центре и в фокусе, фон слегка размыт.\nФормат 3:4, фотореализм, как профессиональная предметная съёмка. Без текста, без логотипов других брендов, без лишних предметов.\nСделай 4 разных варианта сцены.`},
+{t:'Инфографика на языке покупателя',w:'ChatGPT или Gemini (Nano Banana)',
+ b:`<p>Ozon продаёт в Казахстане, Узбекистане, Армении и дальше, и части покупателей удобнее читать на своём языке. Раньше это значило снова заказывать дизайнера, теперь нейросеть переводит надписи прямо на картинке и оставляет дизайн как был. Загружаете готовую инфографику и пишете промпт.</p>`,
+ tip:'Покажите результат человеку, который знает язык: пять минут проверки лучше смешной ошибки на главном фото. Этим же промптом можно перевести на русский инфографику от поставщика из Китая.',
+ p:`Это инфографика для карточки товара на маркетплейсе.\nПереведи все надписи на ${F('казахский')} язык.\nСохрани шрифт, размер, цвета, расположение блоков и сам товар без изменений.\nЦифры, размеры и единицы измерения оставь как есть.\nЕсли перевод длиннее оригинала, сократи формулировку, но не уменьшай шрифт так, что текст будет плохо читаться с телефона.`},
+{t:'Видео из одной фотографии',w:'Veo в Gemini или Kling',
+ b:`<p>Покупатели всё больше смотрят, а не читают. Берёте лучшее фото товара и загружаете в Gemini (там видео делает Veo) или в Kling. Ролик пригодится и для карточки, и для рилсов, и для рекламы. Если ничего осваивать не хочется, есть бесплатная видеообложка в кабинете Ozon из связки 1.</p>`,
+ tip:'Одно простое движение работает лучше пяти сложных: медленный облёт, пар, капли воды, ткань на ветру.',
+ p:`Оживи это фото товара.\nКамера медленно облетает товар по кругу, ${F('над чашкой поднимается лёгкий пар')}.\nДлительность 5-8 секунд, вертикальный формат 9:16.\nТовар не меняет форму, цвет и пропорции. Без людей, без текста, без резких движений камеры.\nСвет мягкий и тёплый, как в рекламе премиального бренда.`},
+{t:'ИИ-аналитик вместо таблиц',w:'ChatGPT или Claude',
+ b:`<p>Скачиваете из кабинета Ozon отчёт по продажам за месяц и выгрузку отзывов, загружаете файлы в ChatGPT или Claude. Просите конкретный результат: слово «проанализируй» не работает.</p>`,
+ tip:'Последняя строчка промпта защищает от выдумок. Цифры, по которым принимаете решение, перепроверяйте в кабинете: ИИ находит, куда смотреть, а решение за вами.',
+ p:`Ты опытный аналитик магазина на Ozon. Я загружаю отчёт по продажам за последние ${F('30 дней')} и выгрузку отзывов.\nНайди:\n1. 3 товара, которые приносят меньше всего денег или теряют их, и почему\n2. 3 главные жалобы покупателей из отзывов\n3. Что исправить в карточках, чтобы жалоб стало меньше\nОтветь таблицей: проблема, причина, что сделать на этой неделе. Пиши простым языком, без терминов. Если данных не хватает, скажи, каких именно.`}];
+document.getElementById('svz').innerHTML=S.map((s,i)=>`<article class="svz" id="s${i+1}"><div><span class="num">${i+1}</span><h3>${s.t}</h3><div class="where">${s.w}</div>${s.b}<div class="tip">${s.tip}</div></div>${s.p?`<div class="pbox"><div class="ph"><span>Промпт · подсвеченное можно менять</span><button class="btn cp" data-i="${i}">Скопировать</button></div><div class="prompt" id="p${i}">${s.p}</div></div>`:`<div class="pbox"><div class="ph"><span>Где искать в кабинете</span></div><div class="prompt">Товары → создать или редактировать товар → «Медиа» → AI-редактор\n\nАннотация → OzonGenerator → «Сгенерировать»\n\n«Медиа» → видеообложка из ваших фото\n\nПромпт тут не нужен, всё на кнопках 🙂</div></div>`}</article>`).join('');
+document.getElementById('svz').addEventListener('click',async e=>{const b=e.target.closest('.cp');if(!b)return;const t=document.getElementById('p'+b.dataset.i).innerText;try{await navigator.clipboard.writeText(t);b.textContent='Скопировано ✓';b.classList.add('ok')}catch(_){const r=document.createRange();r.selectNodeContents(document.getElementById('p'+b.dataset.i));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);b.textContent='Выделено, скопируйте'}setTimeout(()=>{b.textContent='Скопировать';b.classList.remove('ok')},2200)});
+
+const rules=[['На фото только реальный товар','То, что покупатель реально получит, иначе возвраты'],['Цифры проверяем в кабинете','ИИ подсказывает, куда смотреть, цифры сверяем сами'],['Данные покупателей не загружаем','Телефоны, адреса и имена в нейросеть не отправляем'],['Одна задача в одном промпте','Так результат получается точнее'],['Удачные промпты сохраняем','Это ваш личный актив и своя библиотека через месяц']];
+document.getElementById('rules').innerHTML=rules.map(r=>`<div class="rule"><b>${r[0]}</b><span>${r[1]}</span></div>`).join('');
+
+const todo=['Открыть AI-редактор в кабинете Ozon и улучшить 3 главных фото','Сделать в Gemini или ChatGPT серию фото для одного товара','Перевести одну инфографику на язык покупателя','Оживить лучшее фото в короткое видео','Загрузить отчёт за месяц в ChatGPT или Claude','Запустить A/B-тест обложки и через неделю посмотреть цифры'];
+let done=[];try{done=JSON.parse(localStorage.getItem('ozon-ai-todo')||'[]')}catch(_){}
+const list=document.getElementById('list');
+list.innerHTML=todo.map((t,i)=>`<label><input type="checkbox" data-i="${i}" ${done.includes(i)?'checked':''}><span>${t}</span></label>`).join('');
+const upd=()=>{const c=[...list.querySelectorAll('input:checked')].map(x=>+x.dataset.i);document.getElementById('pb').style.width=(c.length/todo.length*100)+'%';document.getElementById('pt').textContent=c.length===todo.length?'Все шаги сделаны, вы огонь 🔥':`Сделано ${c.length} из ${todo.length}`;try{localStorage.setItem('ozon-ai-todo',JSON.stringify(c))}catch(_){}};
+list.addEventListener('change',upd);upd();
+}
+</script>
+</body>
+</html>
